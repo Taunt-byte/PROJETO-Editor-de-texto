@@ -1,3 +1,184 @@
-.italico{
-    text-decoration:italic;
+/* ================================================================
+   Editor de texto — estilos
+   ================================================================ */
+:root {
+  --page-bg: #ffffff;
+  --page-text: #1f2328;
+  --workspace-bg: #eef1f5;
+  --toolbar-bg: #ffffff;
+  --border: #dde1e6;
+  --btn-hover: #e9ecef;
+  --btn-active: #d0e2ff;
+  --zoom: 1;
+}
+[data-bs-theme="dark"] {
+  --page-bg: #1e2227;
+  --page-text: #e6e6e6;
+  --workspace-bg: #121417;
+  --toolbar-bg: #1a1d21;
+  --border: #2f343a;
+  --btn-hover: #2b3036;
+  --btn-active: #1f3b63;
+}
+
+html, body { height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--workspace-bg);
+}
+
+/* ---------- Cabeçalho e barra ---------- */
+.app-header {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border);
+  padding: .5rem .75rem .25rem;
+}
+.doc-title {
+  width: 240px;
+  font-weight: 600;
+  border-color: transparent;
+  background: transparent;
+}
+.doc-title:hover, .doc-title:focus { border-color: var(--border); }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: .25rem;
+  margin-top: .4rem;
+}
+.tb-group {
+  display: flex; align-items: center; gap: 2px;
+  padding-right: .35rem; margin-right: .1rem;
+  border-right: 1px solid var(--border);
+}
+.tb-group:last-child { border-right: 0; }
+.tb-group .form-select { width: auto; max-width: 160px; }
+.tb-group .size-select { width: 70px; }
+
+.tb-btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 32px; height: 32px; padding: 0 6px;
+  border: 0; border-radius: 6px;
+  background: transparent; color: inherit;
+  cursor: pointer; font-size: 1.05rem;
+}
+.tb-btn:hover { background: var(--btn-hover); }
+.tb-btn.active { background: var(--btn-active); }
+
+/* botões de cor: ícone + barrinha com a cor atual */
+.color-btn { flex-direction: column; gap: 0; line-height: 1; }
+.color-btn .color-bar { width: 18px; height: 4px; border-radius: 2px; margin-top: 1px; }
+.color-btn input[type=color] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+
+/* ---------- Área de trabalho e "folha" A4 ---------- */
+.workspace {
+  flex: 1;
+  overflow: auto;
+  padding: 2rem 1rem 4rem;
+}
+.page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 25mm 20mm;
+  background: var(--page-bg);
+  color: var(--page-text);
+  box-shadow: 0 2px 12px rgba(0,0,0,.12);
+  border-radius: 2px;
+  outline: none;
+  font-family: Calibri, Carlito, Arial, sans-serif;
+  font-size: 12pt;
+  line-height: 1.5;
+  transform: scale(var(--zoom));
+  transform-origin: top center;
+  word-wrap: break-word;
+}
+.page:empty::before {
+  content: "Comece a digitar aqui…";
+  color: #9aa0a6;
+}
+@media (max-width: 900px) {
+  .page { width: 100%; min-height: 70vh; padding: 1.5rem; }
+}
+
+/* conteúdo do documento */
+.page h1 { font-size: 24pt; font-weight: 700; margin: .4em 0; }
+.page h2 { font-size: 18pt; font-weight: 700; margin: .4em 0; }
+.page h3 { font-size: 14pt; font-weight: 700; margin: .4em 0; }
+.page p  { margin: 0 0 .5em; }
+.page blockquote {
+  margin: .5em 0 .5em 1.5em; padding-left: 1em;
+  border-left: 4px solid #adb5bd; color: inherit; opacity: .9;
+}
+.page pre {
+  background: rgba(127,127,127,.12);
+  padding: .75em 1em; border-radius: 4px;
+  font-family: "Courier New", monospace; font-size: 10.5pt;
+  white-space: pre-wrap;
+}
+.page table { border-collapse: collapse; width: 100%; margin: .5em 0; }
+.page td, .page th { border: 1px solid #9aa0a6; padding: 4px 8px; min-width: 40px; vertical-align: top; }
+.page th { background: rgba(127,127,127,.12); font-weight: 700; }
+.page img { max-width: 100%; height: auto; cursor: pointer; }
+.page img.selected { outline: 3px solid #0d6efd; }
+.page hr { border: 0; border-top: 1px solid #9aa0a6; opacity: 1; }
+.page a { color: #0d6efd; }
+
+/* folha usada só para gerar o PDF (sempre clara, sem sombra/zoom) */
+.page.pdf-export {
+  width: 180mm; min-height: 0; padding: 0; margin: 0;
+  box-shadow: none; transform: none;
+  background: #fff; color: #000;
+}
+.page.pdf-export::before { content: none; }
+
+/* tema escuro: texto com marca-texto (e sem cor própria) fica escuro para continuar legível */
+[data-bs-theme="dark"] .page [style*="background-color"]:not([style^="color"]):not([style*="; color"]) { color: #111; }
+
+/* destaque da busca */
+mark.find-hit { background: #ffe066; color: #000; padding: 0; }
+mark.find-hit.current { background: #ff922b; }
+
+/* ---------- Rodapé ---------- */
+.app-footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: .3rem .9rem;
+  font-size: .8rem;
+  background: var(--toolbar-bg);
+  border-top: 1px solid var(--border);
+}
+.zoom-range { width: 110px; }
+
+/* ---------- Painel de localizar ---------- */
+.find-panel {
+  position: fixed; top: 110px; right: 20px; z-index: 30;
+  width: 340px; padding: .6rem;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+
+.dropdown-item { display: flex; align-items: center; gap: .4rem; }
+.dropdown-item kbd { font-size: .7rem; margin-left: auto; padding-left: .4rem; }
+.toast.ok   { background: #198754; color: #fff; }
+.toast.erro { background: #dc3545; color: #fff; }
+.toast.info { background: #0d6efd; color: #fff; }
+
+/* ---------- Impressão (também serve para "Salvar como PDF" do navegador) ---------- */
+@page { size: A4; margin: 20mm; }
+@media print {
+  .app-header, .app-footer, .find-panel, .toast-container { display: none !important; }
+  body, .workspace { background: #fff !important; padding: 0 !important; overflow: visible; display: block; }
+  .page {
+    width: auto; min-height: 0; padding: 0; margin: 0;
+    box-shadow: none; transform: none;
+    background: #fff !important; color: #000 !important;
+  }
+  .page::before { content: none; }
+  .page h1, .page h2, .page h3 { break-after: avoid; }
+  .page tr, .page img { break-inside: avoid; }
 }

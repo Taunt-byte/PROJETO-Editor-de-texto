@@ -1,43 +1,215 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--CSS custom-->
-    <link href="css/estilo.css" rel="stylesheet" type="text/css">
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+<html lang="pt-BR" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor de texto</title>
 
-    <title>Editor de texto</title>
-  </head>
-  <body>
-    <main>
-      <div id="feed">
-        <div class="mb-3">
-          <label for="exampleFormControlTextarea1" class="form-label">Editor de texto</label>
-          <textarea class="form-control" id="exampleFormControlTextarea1" rows="3">Digite seu texto</textarea>
-        </div>
+  <!-- Bootstrap + ícones -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- CSS do projeto -->
+  <link href="css/estilo.css" rel="stylesheet">
+</head>
+<body>
 
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="app-header">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <i class="bi bi-file-earmark-richtext fs-4 text-primary"></i>
+      <input id="docTitle" class="form-control form-control-sm doc-title" value="Documento sem título" aria-label="Nome do documento">
+
+      <!-- Menu Arquivo -->
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="bi bi-folder2-open"></i> Arquivo
+        </button>
+        <ul class="dropdown-menu">
+          <li><button class="dropdown-item" data-action="novo"><i class="bi bi-file-earmark-plus"></i> Novo</button></li>
+          <li><button class="dropdown-item" data-action="abrir"><i class="bi bi-folder2-open"></i> Abrir (.html, .txt, .md, .docx)</button></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><button class="dropdown-item" data-action="salvarHtml"><i class="bi bi-filetype-html"></i> Salvar como HTML <kbd>Ctrl+S</kbd></button></li>
+          <li><button class="dropdown-item" data-action="salvarTxt"><i class="bi bi-filetype-txt"></i> Salvar como texto (.txt)</button></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><button class="dropdown-item" data-action="imprimir"><i class="bi bi-printer"></i> Imprimir <kbd>Ctrl+P</kbd></button></li>
+        </ul>
       </div>
-    </main>
 
+      <button class="btn btn-sm btn-danger" data-action="exportPdf" title="Baixar como PDF">
+        <i class="bi bi-filetype-pdf"></i> PDF
+      </button>
+      <button class="btn btn-sm btn-primary" data-action="exportDocx" title="Baixar como Word (.docx)">
+        <i class="bi bi-file-earmark-word"></i> Word
+      </button>
 
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <span id="saveStatus" class="small text-body-secondary"><i class="bi bi-cloud-check"></i> Salvo</span>
+        <button class="btn btn-sm btn-outline-secondary" data-action="tema" title="Tema claro/escuro"><i class="bi bi-moon-stars"></i></button>
+        <button class="btn btn-sm btn-outline-secondary" data-action="telaCheia" title="Tela cheia"><i class="bi bi-arrows-fullscreen"></i></button>
+      </div>
+    </div>
 
+    <!-- ===================== BARRA DE FERRAMENTAS ===================== -->
+    <div class="toolbar" role="toolbar" aria-label="Formatação">
+      <div class="tb-group">
+        <button class="tb-btn" data-cmd="undo" title="Desfazer (Ctrl+Z)"><i class="bi bi-arrow-counterclockwise"></i></button>
+        <button class="tb-btn" data-cmd="redo" title="Refazer (Ctrl+Y)"><i class="bi bi-arrow-clockwise"></i></button>
+      </div>
 
+      <div class="tb-group">
+        <select id="blockFormat" class="form-select form-select-sm" title="Estilo do parágrafo">
+          <option value="p">Texto normal</option>
+          <option value="h1">Título 1</option>
+          <option value="h2">Título 2</option>
+          <option value="h3">Título 3</option>
+          <option value="blockquote">Citação</option>
+          <option value="pre">Código</option>
+        </select>
+        <select id="fontName" class="form-select form-select-sm" title="Fonte">
+          <option value="Calibri">Calibri</option>
+          <option value="Arial">Arial</option>
+          <option value="Times New Roman">Times New Roman</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Verdana">Verdana</option>
+          <option value="Courier New">Courier New</option>
+          <option value="Comic Sans MS">Comic Sans MS</option>
+        </select>
+        <select id="fontSize" class="form-select form-select-sm size-select" title="Tamanho da fonte (pt)">
+          <option>8</option><option>9</option><option>10</option><option>11</option>
+          <option selected>12</option><option>14</option><option>16</option><option>18</option>
+          <option>20</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option>
+        </select>
+      </div>
 
+      <div class="tb-group">
+        <button class="tb-btn" data-cmd="bold" title="Negrito (Ctrl+B)"><i class="bi bi-type-bold"></i></button>
+        <button class="tb-btn" data-cmd="italic" title="Itálico (Ctrl+I)"><i class="bi bi-type-italic"></i></button>
+        <button class="tb-btn" data-cmd="underline" title="Sublinhado (Ctrl+U)"><i class="bi bi-type-underline"></i></button>
+        <button class="tb-btn" data-cmd="strikeThrough" title="Tachado"><i class="bi bi-type-strikethrough"></i></button>
+        <button class="tb-btn" data-cmd="superscript" title="Sobrescrito"><i class="bi bi-superscript"></i></button>
+        <button class="tb-btn" data-cmd="subscript" title="Subscrito"><i class="bi bi-subscript"></i></button>
+      </div>
 
+      <div class="tb-group">
+        <label class="tb-btn color-btn" title="Cor do texto">
+          <i class="bi bi-fonts"></i><span class="color-bar" id="foreBar" style="background:#d63384"></span>
+          <input type="color" id="foreColor" value="#d63384">
+        </label>
+        <label class="tb-btn color-btn" title="Marca-texto">
+          <i class="bi bi-highlighter"></i><span class="color-bar" id="backBar" style="background:#ffe066"></span>
+          <input type="color" id="backColor" value="#ffe066">
+        </label>
+        <button class="tb-btn" data-action="limparFormatacao" title="Limpar formatação"><i class="bi bi-eraser"></i></button>
+      </div>
 
+      <div class="tb-group">
+        <button class="tb-btn" data-cmd="justifyLeft" title="Alinhar à esquerda"><i class="bi bi-text-left"></i></button>
+        <button class="tb-btn" data-cmd="justifyCenter" title="Centralizar"><i class="bi bi-text-center"></i></button>
+        <button class="tb-btn" data-cmd="justifyRight" title="Alinhar à direita"><i class="bi bi-text-right"></i></button>
+        <button class="tb-btn" data-cmd="justifyFull" title="Justificar"><i class="bi bi-justify"></i></button>
+      </div>
 
+      <div class="tb-group">
+        <button class="tb-btn" data-cmd="insertUnorderedList" title="Lista com marcadores"><i class="bi bi-list-ul"></i></button>
+        <button class="tb-btn" data-cmd="insertOrderedList" title="Lista numerada"><i class="bi bi-list-ol"></i></button>
+        <button class="tb-btn" data-cmd="outdent" title="Diminuir recuo"><i class="bi bi-text-indent-right"></i></button>
+        <button class="tb-btn" data-cmd="indent" title="Aumentar recuo"><i class="bi bi-text-indent-left"></i></button>
+      </div>
 
+      <div class="tb-group">
+        <button class="tb-btn" data-action="link" title="Inserir link (Ctrl+K)"><i class="bi bi-link-45deg"></i></button>
+        <button class="tb-btn" data-cmd="unlink" title="Remover link"><i class="bi bi-link-45deg"></i><i class="bi bi-x small"></i></button>
+        <button class="tb-btn" data-action="imagem" title="Inserir imagem"><i class="bi bi-image"></i></button>
+        <button class="tb-btn" data-action="tabela" title="Inserir tabela"><i class="bi bi-table"></i></button>
+        <button class="tb-btn" data-cmd="insertHorizontalRule" title="Linha horizontal"><i class="bi bi-hr"></i></button>
+        <button class="tb-btn" data-action="dataHora" title="Inserir data e hora"><i class="bi bi-calendar-event"></i></button>
+      </div>
 
-    <!-- Optional JavaScript; choose one of the two! -->
+      <div class="tb-group">
+        <button class="tb-btn" data-action="localizar" title="Localizar e substituir (Ctrl+F)"><i class="bi bi-search"></i></button>
+      </div>
+    </div>
+  </header>
 
-    <!-- Option 1: Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
+  <!-- ===================== ÁREA DE EDIÇÃO (folha) ===================== -->
+  <main class="workspace">
+    <div id="editor" class="page" contenteditable="true" spellcheck="true" lang="pt-BR"></div>
+  </main>
 
-    <!-- Option 2: Separate Popper and Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.10.2/dist/umd/popper.min.js" integrity="sha384-7+zCNj/IqJ95wo16oMtfsKbZ9ccEh31eOz1HGyDuCQ6wgnyJNSYdrPa03rtR1zdB" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js" integrity="sha384-QJHtvGhmr9XOIpI6YVutG+2QOK9T+ZnN4kzFN1RtK3zEFEIsxhlmWl5/YESvpZ13" crossorigin="anonymous"></script>
-  </body>
+  <!-- ===================== RODAPÉ / ESTATÍSTICAS ===================== -->
+  <footer class="app-footer">
+    <span id="stats">0 palavras · 0 caracteres</span>
+    <span class="d-none d-md-inline text-body-secondary">Dica: o texto é salvo automaticamente no navegador.</span>
+    <span class="d-flex align-items-center gap-1">
+      <i class="bi bi-zoom-out"></i>
+      <input type="range" id="zoom" min="50" max="200" value="100" step="10" class="form-range zoom-range" aria-label="Zoom">
+      <span id="zoomLabel">100%</span>
+    </span>
+  </footer>
+
+  <!-- Inputs escondidos para arquivos -->
+  <input type="file" id="fileOpen" accept=".html,.htm,.txt,.md,.docx" hidden>
+  <input type="file" id="fileImage" accept="image/*" hidden>
+
+  <!-- ===================== MODAL: TABELA ===================== -->
+  <div class="modal fade" id="modalTabela" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h6 class="modal-title">Inserir tabela</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col"><label class="form-label small">Linhas</label><input id="tblRows" type="number" class="form-control" value="3" min="1" max="50"></div>
+            <div class="col"><label class="form-label small">Colunas</label><input id="tblCols" type="number" class="form-control" value="3" min="1" max="12"></div>
+          </div>
+          <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="tblHeader" checked><label class="form-check-label small" for="tblHeader">Primeira linha como cabeçalho</label></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary btn-sm" id="btnInserirTabela">Inserir</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: LINK ===================== -->
+  <div class="modal fade" id="modalLink" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h6 class="modal-title">Inserir link</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <label class="form-label small">Texto (opcional)</label><input id="linkText" class="form-control mb-2">
+          <label class="form-label small">Endereço (URL)</label><input id="linkUrl" class="form-control" placeholder="https://">
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary btn-sm" id="btnInserirLink">Inserir</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAINEL: LOCALIZAR ===================== -->
+  <div id="findPanel" class="find-panel shadow d-none">
+    <div class="d-flex gap-1 mb-1">
+      <input id="findText" class="form-control form-control-sm" placeholder="Localizar">
+      <button class="btn btn-sm btn-outline-secondary" id="findPrev" title="Anterior"><i class="bi bi-chevron-up"></i></button>
+      <button class="btn btn-sm btn-outline-secondary" id="findNext" title="Próximo"><i class="bi bi-chevron-down"></i></button>
+      <button class="btn btn-sm btn-outline-secondary" id="findClose" title="Fechar"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="d-flex gap-1">
+      <input id="replaceText" class="form-control form-control-sm" placeholder="Substituir por">
+      <button class="btn btn-sm btn-outline-primary" id="replaceOne">Substituir</button>
+      <button class="btn btn-sm btn-primary" id="replaceAll">Todos</button>
+    </div>
+    <div class="form-check small mt-1">
+      <input class="form-check-input" type="checkbox" id="findCase"><label class="form-check-label" for="findCase">Diferenciar maiúsculas</label>
+      <span id="findCount" class="ms-2 text-body-secondary"></span>
+    </div>
+  </div>
+
+  <!-- Avisos -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast align-items-center border-0" role="status">
+      <div class="d-flex"><div class="toast-body" id="toastMsg"></div><button class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/index.js"></script>
+</body>
 </html>
